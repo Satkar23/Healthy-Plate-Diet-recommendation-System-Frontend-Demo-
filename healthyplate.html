@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Plate</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .navbar-nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .navbar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step.active {
+            display: block;
+        }
+
+    </style>
+    
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark bg-success sticky-top">
+        <div class="container flex justify-between items-center py-2">
+            <a class="navbar-brand text-2xl font-bold" href="index2.html">HealthyPlate</a>
+            <div class="navbar-nav flex items-center">
+                <a class="nav-link text-white px-3 py-2 hover:bg-green-700 rounded" href="index2.html#home">Home</a>
+                <a class="nav-link text-white px-3 py-2 hover:bg-green-700 rounded" href="index2.html#contact">Contact</a>
+                <a class="nav-link text-white px-3 py-2 hover:bg-green-700 rounded" href="index2.html#about">About</a>
+                <div class="dropdown">
+                    <button class="btn text-white dropdown-toggle px-3 py-2 hover:bg-green-700 rounded" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <svg class="inline-block w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zm-4 7a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        Satkar
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" href="index.html" onclick="logout()">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Health Plate Form Section -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Your Healthy Plate</h2>
+            <div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h3 class="text-xl font-semibold text-center mb-6 text-gray-800">Enter Your Details</h3>
+                <div id="step-1" class="form-step active">
+                    <div class="mb-4">
+                        <label for="name" class="form-label text-gray-700">Name</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter your name" required>
+                    </div>
+                    <button onclick="nextStep(1)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-2" class="form-step">
+                    <div class="mb-4">
+                        <label for="age" class="form-label text-gray-700">Age</label>
+                        <input type="number" id="age" class="form-control" placeholder="Enter your age" min="1" required>
+                    </div>
+                    <button onclick="prevStep(2)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(2)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-3" class="form-step">
+                    <div class="mb-4">
+                        <label for="gender" class="form-label text-gray-700">Gender</label>
+                        <select id="gender" class="form-control" required>
+                            <option value="" disabled selected>Select your gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+    
+                        </select>
+                    </div>
+                    <button onclick="prevStep(3)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(3)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-4" class="form-step">
+                    <div class="mb-4">
+                        <label for="height-unit" class="form-label text-gray-700">Height Unit</label>
+                        <select id="height-unit" class="form-control mb-2" onchange="toggleHeightFields()" required>
+                            <option value="" disabled selected>Select unit</option>
+                            <option value="cm">Centimeters (cm)</option>
+                            <option value="ft-in">Feet and Inches</option>
+                        </select>
+                        <div id="height-cm-field" class="hidden">
+                            <label for="height-cm" class="form-label text-gray-700">Height (cm)</label>
+                            <input type="number" id="height-cm" class="form-control" placeholder="Enter height in cm" min="1">
+                        </div>
+                        <div id="height-ft-in-field" class="hidden">
+                            <label for="height-ft" class="form-label text-gray-700">Height (Feet)</label>
+                            <input type="number" id="height-ft" class="form-control mb-2" placeholder="Feet" min="1">
+                            <label for="height-in" class="form-label text-gray-700">Height (Inches)</label>
+                            <input type="number" id="height-in" class="form-control" placeholder="Inches" min="0" max="11">
+                        </div>
+                    </div>
+                    <button onclick="prevStep(4)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(4)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-5" class="form-step">
+                    <div class="mb-4">
+                        <label for="waist-size" class="form-label text-gray-700">Waist Size (cm)</label>
+                        <input type="number" id="waist-size" class="form-control" placeholder="Enter waist size in cm" min="1" required>
+                    </div>
+                    <button onclick="prevStep(5)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(5)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-6" class="form-step">
+                    <div class="mb-4">
+                        <label for="hip-size" class="form-label text-gray-700">Hip Size (cm)</label>
+                        <input type="number" id="hip-size" class="form-control" placeholder="Enter hip size in cm" min="1" required>
+                    </div>
+                    <button onclick="prevStep(6)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(6)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-7" class="form-step">
+                    <div class="mb-4">
+                        <label for="weight" class="form-label text-gray-700">Weight (kg)</label>
+                        <input type="number" id="weight" class="form-control" placeholder="Enter weight in kg" min="1" required>
+                    </div>
+                    <button onclick="prevStep(7)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(7)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-8" class="form-step">
+                    <div class="mb-4">
+                        <label for="fitness-goal" class="form-label text-gray-700">Fitness Goal</label>
+                        <select id="fitness-goal" class="form-control" required>
+                            <option value="" disabled selected>Select your fitness goal</option>
+                            <option value="weight-loss">Weight Loss</option>
+                            <option value="muscle-gain">Muscle Gain</option>
+                            <option value="maintenance">Maintain Health</option>
+                            <option value="general-wellness">General Wellness</option>
+                        </select>
+                    </div>
+                    <button onclick="prevStep(8)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="nextStep(8)" class="btn btn-success w-100">Next</button>
+                </div>
+                <div id="step-9" class="form-step">
+                    <div class="mb-4">
+                        <label for="food-preference" class="form-label text-gray-700">Food Preference</label>
+                        <select id="food-preference" class="form-control" required>
+                            <option value="" disabled selected>Select your food preference</option>
+                            <option value="vegetarian">Vegetarian</option>
+                            <option value="vegan">Vegan</option>
+                            <option value="non-vegetarian">Non-Vegetarian</option>
+                            <option value="pescatarian">Pescatarian</option>
+                            <option value="gluten-free">Gluten-Free</option>
+                        </select>
+                    </div>
+                    <button onclick="prevStep(9)" class="btn btn-secondary w-100 mb-2">Previous</button>
+                    <button onclick="submitHealthPlate()" class="btn btn-success w-100">Submit</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-success text-white py-4">
+        <div class="container mx-auto text-center">
+            <p>© 2025 Design by Satkar Shrestha and Sandhya Gharti. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStep = 1;
+
+        function toggleHeightFields() {
+            const unit = document.getElementById('height-unit').value;
+            document.getElementById('height-cm-field').classList.toggle('hidden', unit !== 'cm');
+            document.getElementById('height-ft-in-field').classList.toggle('hidden', unit !== 'ft-in');
+            // Clear previous inputs
+            document.getElementById('height-cm').value = '';
+            document.getElementById('height-ft').value = '';
+            document.getElementById('height-in').value = '';
+        }
+
+        function nextStep(step) {
+            // Validate current step
+            const currentField = document.querySelector(`#step-${step} [required]`);
+            if (step === 4) {
+                const unit = document.getElementById('height-unit').value;
+                if (!unit) {
+                    alert('Please select a height unit.');
+                    return;
+                }
+                if (unit === 'cm' && !document.getElementById('height-cm').value) {
+                    alert('Please enter your height.');
+                    return;
+                }
+                if (unit === 'ft-in' && (!document.getElementById('height-ft').value || !document.getElementById('height-in').value)) {
+                    alert('Please enter both feet and inches.');
+                    return;
+                }
+            } else if (!currentField.value) {
+                alert('Please fill out this field.');
+                return;
+            }
+
+            // Hide current step, show next
+            document.getElementById(`step-${step}`).classList.remove('active');
+            currentStep = step + 1;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+        }
+
+        function prevStep(step) {
+            // Hide current step, show previous
+            document.getElementById(`step-${step}`).classList.remove('active');
+            currentStep = step - 1;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+        }
+
+        function submitHealthPlate() {
+            // Validate final step
+            if (!document.getElementById('food-preference').value) {
+                alert('Please select your food preference.');
+                return;
+            }
+
+            // Collect all data
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const heightUnit = document.getElementById('height-unit').value;
+            const heightCm = document.getElementById('height-cm').value;
+            const heightFt = document.getElementById('height-ft').value;
+            const heightIn = document.getElementById('height-in').value;
+            const height = heightUnit === 'cm' ? `${heightCm} cm` : `${heightFt} ft ${heightIn} in`;
+            const waistSize = document.getElementById('waist-size').value;
+            const hipSize = document.getElementById('hip-size').value;
+            const weight = document.getElementById('weight').value;
+            const fitnessGoal = document.getElementById('fitness-goal').value;
+            const foodPreference = document.getElementById('food-preference').value;
+
+            alert(`Health Plate submitted for ${name}!\nDetails:\nAge: ${age}\nGender: ${gender}\nHeight: ${height}\nWaist Size: ${waistSize} cm\nHip Size: ${hipSize} cm\nWeight: ${weight} kg\nFitness Goal: ${fitnessGoal}\nFood Preference: ${foodPreference}`);
+
+            // Reset form and return to first step
+            document.getElementById('name').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('gender').value = '';
+            document.getElementById('height-unit').value = '';
+            document.getElementById('height-cm').value = '';
+            document.getElementById('height-ft').value = '';
+            document.getElementById('height-in').value = '';
+            document.getElementById('waist-size').value = '';
+            document.getElementById('hip-size').value = '';
+            document.getElementById('weight').value = '';
+            document.getElementById('fitness-goal').value = '';
+            document.getElementById('food-preference').value = '';
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep = 1;
+            document.getElementById('step-1').classList.add('active');
+            document.getElementById('height-cm-field').classList.add('hidden');
+            document.getElementById('height-ft-in-field').classList.add('hidden');
+        }
+
+        // Simulate logout
+        function logout() {
+            alert('You have been logged out.');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

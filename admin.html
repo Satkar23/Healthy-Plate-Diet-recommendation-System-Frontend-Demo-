@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - HealthyPlate</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .navbar-nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .navbar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        .table-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 0.25rem;
+        }
+        #userDropdown {
+            position: relative;
+        }
+        #userDropdown .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 150px;
+            transform: none !important;
+            margin-top: 0;
+            border: 1px solid #ccc;
+            border-radius: 0.25rem;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        #userDropdown .dropdown-menu.show {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark bg-success sticky-top">
+        <div class="container flex justify-between items-center py-2">
+            <a class="navbar-brand text-2xl font-bold" href="#">HealthyPlate Admin</a>
+            <div class="navbar-nav flex items-center">
+                <a class="nav-link text-white px-3 py-2 hover:bg-green-700 rounded" href="#meals-diets">Meals & Diets</a>
+                <a class="nav-link text-white px-3 py-2 hover:bg-green-700 rounded" href="#users">Users</a>
+                <div class="dropdown" id="userDropdown">
+                    <button class="btn text-white px-3 py-2 hover:bg-green-700 rounded" type="button" id="userDropdownButton" data-bs-toggle="dropdown" aria-expanded="false">
+                        <svg class="inline-block w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zm-4 7a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        Admin
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdownButton">
+                        <li><a class="dropdown-item" href="index.html" onclick="logout()">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Meals and Diets Section -->
+    <section id="meals-diets" class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Manage Meals & Diets</h2>
+            <!-- Add/Edit Meal/Diet Form -->
+            <div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md mb-8">
+                <h3 id="meal-form-title" class="text-xl font-semibold text-center mb-6 text-gray-800">Add New Meal/Diet</h3>
+                <input type="hidden" id="meal-id">
+                <div class="mb-4">
+                    <label for="meal-name" class="form-label text-gray-700">Name</label>
+                    <input type="text" id="meal-name" class="form-control" placeholder="Enter name" required>
+                </div>
+                <div class="mb-4">
+                    <label for="meal-type" class="form-label text-gray-700">Type</label>
+                    <select id="meal-type" class="form-control" required>
+                        <option value="" disabled selected>Select type</option>
+                        <option value="Meal">Meal</option>
+                        <option value="Diet">Diet</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="meal-description" class="form-label text-gray-700">Description</label>
+                    <textarea id="meal-description" class="form-control" rows="4" placeholder="Enter description" required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label for="meal-calories" class="form-label text-gray-700">Calories</label>
+                    <input type="number" id="meal-calories" class="form-control" placeholder="Enter calories" min="1" required>
+                </div>
+                <button onclick="saveMeal()" class="btn btn-success w-100">Save</button>
+                <button onclick="resetMealForm()" class="btn btn-secondary w-100 mt-2 hidden" id="cancel-edit">Cancel Edit</button>
+            </div>
+            <!-- Meals/Diets Table -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800">Meals & Diets List</h3>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Calories</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="meals-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users" class="py-16 bg-gray-200">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Manage Users</h2>
+            <!-- Add/Edit User Form -->
+            <div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md mb-8">
+                <h3 id="user-form-title" class="text-xl font-semibold text-center mb-6 text-gray-800">Add New User</h3>
+                <input type="hidden" id="user-id">
+                <div class="mb-4">
+                    <label for="user-name" class="form-label text-gray-700">Name</label>
+                    <input type="text" id="user-name" class="form-control" placeholder="Enter name" required>
+                </div>
+                <div class="mb-4">
+                    <label for="user-email" class="form-label text-gray-700">Email</label>
+                    <input type="email" id="user-email" class="form-control" placeholder="Enter email" required>
+                </div>
+                <button onclick="saveUser()" class="btn btn-success w-100">Save</button>
+                <button onclick="resetUserForm()" class="btn btn-secondary w-100 mt-2 hidden" id="cancel-user-edit">Cancel Edit</button>
+            </div>
+            <!-- Users Table -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-xl font-semibold mb-4 text-gray-800">Users List</h3>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-success text-white py-4">
+        <div class="container mx-auto text-center">
+            <p>© 2025 Design by Satkar Shrestha and Sandhya Gharti. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simulated data storage
+        let meals = [
+            { id: 1, name: "Grilled Chicken Salad", type: "Meal", description: "Fresh greens with grilled chicken.", calories: 350 },
+            { id: 2, name: "Low-Carb Diet", type: "Diet", description: "High protein, low carb plan.", calories: 1200 }
+        ];
+        let users = [
+            { id: 1, name: "Satkar", email: "satkar@example.com", regDate: "2025-07-28" }
+        ];
+        let mealIdCounter = 3;
+        let userIdCounter = 2;
+
+        // Render meals table
+        function renderMeals() {
+            const tbody = document.getElementById('meals-table-body');
+            tbody.innerHTML = '';
+            meals.forEach(meal => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${meal.id}</td>
+                    <td>${meal.name}</td>
+                    <td>${meal.type}</td>
+                    <td>${meal.description}</td>
+                    <td>${meal.calories}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editMeal(${meal.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMeal(${meal.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Render users table
+        function renderUsers() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.regDate}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editUser(${user.id})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Save meal/diet
+        function saveMeal() {
+            const id = document.getElementById('meal-id').value;
+            const name = document.getElementById('meal-name').value;
+            const type = document.getElementById('meal-type').value;
+            const description = document.getElementById('meal-description').value;
+            const calories = document.getElementById('meal-calories').value;
+
+            if (!name || !type || !description || !calories) {
+                alert('Please fill out all fields.');
+                return;
+            }
+
+            if (id) {
+                // Edit existing meal
+                const meal = meals.find(m => m.id == id);
+                meal.name = name;
+                meal.type = type;
+                meal.description = description;
+                meal.calories = parseInt(calories);
+            } else {
+                // Add new meal
+                meals.push({
+                    id: mealIdCounter++,
+                    name,
+                    type,
+                    description,
+                    calories: parseInt(calories)
+                });
+            }
+            resetMealForm();
+            renderMeals();
+            alert(id ? 'Meal/Diet updated successfully!' : 'Meal/Diet added successfully!');
+        }
+
+        // Edit meal/diet
+        function editMeal(id) {
+            const meal = meals.find(m => m.id == id);
+            document.getElementById('meal-id').value = meal.id;
+            document.getElementById('meal-name').value = meal.name;
+            document.getElementById('meal-type').value = meal.type;
+            document.getElementById('meal-description').value = meal.description;
+            document.getElementById('meal-calories').value = meal.calories;
+            document.getElementById('meal-form-title').textContent = 'Edit Meal/Diet';
+            document.getElementById('cancel-edit').classList.remove('hidden');
+        }
+
+        // Delete meal/diet
+        function deleteMeal(id) {
+            if (confirm('Are you sure you want to delete this meal/diet?')) {
+                meals = meals.filter(m => m.id != id);
+                renderMeals();
+                alert('Meal/Diet deleted successfully!');
+            }
+        }
+
+        // Reset meal form
+        function resetMealForm() {
+            document.getElementById('meal-id').value = '';
+            document.getElementById('meal-name').value = '';
+            document.getElementById('meal-type').value = '';
+            document.getElementById('meal-description').value = '';
+            document.getElementById('meal-calories').value = '';
+            document.getElementById('meal-form-title').textContent = 'Add New Meal/Diet';
+            document.getElementById('cancel-edit').classList.add('hidden');
+        }
+
+        // Save user
+        function saveUser() {
+            const id = document.getElementById('user-id').value;
+            const name = document.getElementById('user-name').value;
+            const email = document.getElementById('user-email').value;
+
+            if (!name || !email) {
+                alert('Please fill out all fields.');
+                return;
+            }
+
+            if (id) {
+                // Edit existing user
+                const user = users.find(u => u.id == id);
+                user.name = name;
+                user.email = email;
+            } else {
+                // Add new user
+                users.push({
+                    id: userIdCounter++,
+                    name,
+                    email,
+                    regDate: new Date().toISOString().split('T')[0]
+                });
+            }
+
+            resetUserForm();
+            renderUsers();
+            alert(id ? 'User updated successfully!' : 'User added successfully!');
+        }
+
+        // Edit user
+        function editUser(id) {
+            const user = users.find(u => u.id == id);
+            document.getElementById('user-id').value = user.id;
+            document.getElementById('user-name').value = user.name;
+            document.getElementById('user-email').value = user.email;
+            document.getElementById('user-form-title').textContent = 'Edit User';
+            document.getElementById('cancel-user-edit').classList.remove('hidden');
+        }
+
+        // Delete user
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                users = users.filter(u => u.id != id);
+                renderUsers();
+                alert('User deleted successfully!');
+            }
+        }
+
+        // Reset user form
+        function resetUserForm() {
+            document.getElementById('user-id').value = '';
+            document.getElementById('user-name').value = '';
+            document.getElementById('user-email').value = '';
+            document.getElementById('user-form-title').textContent = 'Add New User';
+            document.getElementById('cancel-user-edit').classList.add('hidden');
+        }
+
+        // Simulate logout
+        function logout() {
+            alert('You have been logged out.');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize tables
+        renderMeals();
+        renderUsers();
+    </script>
+</body>
+</html>
